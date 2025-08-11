@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Prediction {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  horizon       String   // '1d' | '5d'
+  symbol        String   // 'SPY' | 'QQQ' | 'IWM' or sector tickers
+  probUp        Float
+  confLow       Float
+  confHigh      Float
+  modelVersion  String
+}
+
+model Signal {
+  id            String   @id @default(cuid())
+  name          String
+  description   String
+  liveSince     DateTime
+  sharpeLive    Float
+  brierLive     Float
+}
+
+model Backtest {
+  id            String   @id @default(cuid())
+  signalId      String
+  period        String   // e.g., '2018-01-01..2025-08-01'
+  cagr          Float
+  maxDD         Float
+  sharpe        Float
+  turnover      Float
+  costsAssumed  Float
+  Signal        Signal   @relation(fields: [signalId], references: [id])
+}
+
+model Idea {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  title     String
+  thesis    String
+  symbol    String
+  entry     Float
+  stop      Float
+  target    Float
+  expiry    DateTime
+  links     String   // JSON array of strings
+  conviction Int
+}
+
+model Alert {
+  id        String   @id @default(cuid())
+  userId    String
+  triggerType String  // 'prob' | 'vol' | 'spread'
+  threshold Float
+  scope     String    // JSON string for symbols/universe
+  createdAt DateTime  @default(now())
+}
